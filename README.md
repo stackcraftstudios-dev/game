@@ -23,15 +23,18 @@ Third-person, open-world, photorealistic action-adventure built in **Unreal Engi
 | 3 | [Technical Architecture](docs/03_Technical_Architecture.md) | ✅ Milestone 1 |
 | 4 | [World Blockout Plan](docs/04_World_Blockout_Plan.md) | ✅ Milestone 1 |
 | 5 | [Asset Production Plan](docs/05_Asset_Production_Plan.md) | ✅ Milestone 1 |
-| 6 | Runtime code (character + active ragdoll, vehicle, world gen, TOD/weather, save, AI, HUD) | ⏳ Milestone 2 |
-| 7 | Vertical slice assembly guide (Ch. 1–3, one city + one forest + one highway + ragdoll set piece) | ⏳ Milestone 3 |
-| 8 | Test plan, bug list, optimization notes, 6-month roadmap | ⏳ Milestone 4 |
+| 6 | [Runtime code](Source/) — character + active ragdoll, Chaos vehicle, road spline + foliage damage, day-night/weather, save, squad AI, HUD (~3,900 lines C++) | ✅ Milestone 2 |
+| 7 | [Editor Assembly Guide](docs/06_Editor_Assembly_Guide.md) — exact steps to assemble the slice (Ch. 1–3: city + forest + highway + ragdoll set piece) | ✅ Milestone 2 |
+| 8 | Test plan, bug list, optimization notes, 6-month roadmap | ⏳ Milestone 3 |
 
 ## Repository layout
 
 ```
-Source/          C++ modules (GreenAfter game module, plugins)   ← Milestone 2
+Source/          C++ runtime code — Core (character, health, survey), Physics (active ragdoll,
+                 impacts), Vehicles (Chaos pawn, fuel, effects), World (road spline, landmarks,
+                 foliage damage), Systems (world state, save, day-night, weather), AI (perception,
+                 squads, noise), UI (HUD base)
 Config/          DefaultEngine.ini / DefaultGame.ini / DefaultInput.ini overrides
 Content/         (built locally in UE — never committed; see .gitignore)
-docs/            Design, narrative, tech, world and asset documents
+docs/            Design, narrative, tech, world, asset documents + editor assembly guide
 ```

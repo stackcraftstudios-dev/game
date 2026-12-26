@@ -1,0 +1,31 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.4",
+	"Category": "Game",
+	"Description": "THE GREEN AFTER - third-person open-world action-adventure (vertical slice). Juno maps a world that ended.",
+	"Modules": [
+		{
+			"Name": "GreenAfter",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "GreenAfterEditor",
+			"Type": "Editor",
+			"LoadingPhase": "PostEngineInit"
+		}
+	],
+	"Plugins": [
+		{ "Name": "EnhancedInput", "Enabled": true },
+		{ "Name": "ChaosVehicles", "Enabled": true },
+		{ "Name": "ChaosSolverEngine", "Enabled": true },
+		{ "Name": "ChaosCloth", "Enabled": true },
+		{ "Name": "ChaosNiagara", "Enabled": true },
+		{ "Name": "ProceduralMeshComponent", "Enabled": true },
+		{ "Name": "Niagara", "Enabled": true },
+		{ "Name": "ModelingToolsEditorMode", "Enabled": true },
+		{ "Name": "PCG", "Enabled": true },
+		{ "Name": "Water", "Enabled": true },
+		{ "Name": "WorldPartitionHLOD", "Enabled": true }
+	]
+}

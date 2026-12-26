@@ -77,7 +77,7 @@ Loop cadence: **every 90–120 s** a beat (POI/story/physics toy), **every 20–
 | Climb | Animated moveset on tagged `GA_Climbable` surfaces; IK foot placement on slopes ≤ 45° |
 | Swim | Surface 250 cm/s, dive 180 cm/s; breath 25 s base (+8 s per Explorer rank); surfacing above 8 m depth = no barotrauma (T-rated) |
 | Rope/zipline | Attach `GA_RopeAnchor` actors; zipline speed 9 m/s, jump-off allowed; physics rope for swing anchors (verlet 8 segments) |
-| Fall damage | Safe ≤ 4 m; 4–6 m sprain; 6–10 m fracture + 25 dmg; > 10 m = ragdoll + 45–95 dmg (velocity-based: `dmg = clamp((v−700)^1.5/90, 0, 200)`) |
+| Fall damage | Safe ≤ 4 m; 4–6 m sprain + 12 dmg; 6–10 m fracture + 25 dmg; > 10 m = ragdoll + 25→120 dmg ramp (velocity-based piecewise, implemented in `GAImpactLibrary::FallDamageFromSpeed`) |
 | Vehicles / boats | See 4.3; glider (Ch. 8 unlock) glide ratio 1:4, deploy from ≥ 12 m height |
 
 ### 4.2 Stealth & combat
