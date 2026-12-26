@@ -5,6 +5,25 @@
    ===================================================================== */
 'use strict';
 
+/* ---------- boot guards: never fail silently ---------- */
+(function () {
+  function showFatal(msg) {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;' +
+      'color:#fca5a5;background:rgba(11,11,20,.94);z-index:99;font:600 15px sans-serif;text-align:center;padding:24px;white-space:pre-wrap;';
+    d.textContent = msg;
+    document.body.appendChild(d);
+  }
+  if (typeof THREE === 'undefined') {
+    showFatal('Three.js failed to load.\nServe this folder with any static server (python -m http.server 8080)\nand reload the page.');
+    throw new Error('THREE missing');
+  }
+  window.addEventListener('error', (e) => {
+    if (document.querySelector('div[style*="z-index:99"]')) return;
+    showFatal('Game error: ' + (e.message || 'unknown') + '\n(line ' + (e.lineno || '?') + ')\nPress F12 for details.');
+  });
+})();
+
 // ---------------------------------------------------------------- utils
 const U = {
   clamp: (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -1416,7 +1435,9 @@ function resetGame() {
 addEventListener('keydown', (ev) => {
   const k = ev.key.toLowerCase();
   if (k === ' ') ev.preventDefault();
+  if (k === 'enter') ev.preventDefault();
   AU.ensure();
+  try { window.focus(); if (canvas.focus) canvas.focus(); } catch (e) {}
 
   if ($.state === 'title' && (k === 'enter' || k === ' ')) { startIntro(); return; }
   if ($.state === 'intro' && (k === 'enter' || k === ' ')) { $.introT = 99; return; }
@@ -1457,6 +1478,7 @@ addEventListener('keyup', (ev) => {
 
 addEventListener('pointerdown', () => {
   AU.ensure();
+  try { window.focus(); if (canvas.focus) canvas.focus(); } catch (e) {}
   if ($.state === 'title') startIntro();
 });
 
