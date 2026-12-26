@@ -68,7 +68,9 @@
 <span><b>WASD</b> Move</span><span><b>Space</b> Jump</span><span><b>Shift</b> Dash (i-frames)</span><span><b>Q</b> Block</span>
 <span><b>Z</b> Light combo ×3</span><span><b>X R C V G T B</b> Style moves</span><span><b>1–6</b> Switch style</span><span><b>B</b> Ultimate</span>
 <span><b>Esc</b> Pause</span><span><b>`</b> Cheat panel</span><span><b>Hold Q</b> Ghoul wall</span><span><b>Z,Z→X</b> Black Flash</span>
-</div></div><div class="press">PRESS ENTER / SPACE / CLICK TO START</div></div>
+</div></div><div class="press">PRESS ENTER / SPACE / CLICK TO START</div>
+<button class="btn" id="dlBtn" style="font-size:13px;padding:9px 20px">⬇ DOWNLOAD THIS GAME (.html)</button>
+</div>
 <div id="cine" class="ovl hidden"><div class="bar" id="barT"></div><div class="bar" id="barB"></div><div id="lore"></div><div id="nameCard" class="hidden"></div><div id="skip">ENTER / CLICK — SKIP ▸▸</div></div>
 <div id="hud" class="ovl hidden"><div id="hpWrap"><div id="hpBar"><div id="hpFill"></div></div><div id="kiBar"><div id="kiFill"></div></div><div id="ultBar"><div id="ultFill"></div></div><div class="lbl">HP · KI · ULTIMATE</div></div>
 <div id="waveInfo"></div><div id="styleName"></div><div id="combo"></div><div id="banner"></div><div id="dmg"></div>
@@ -86,6 +88,7 @@
 <div id="cheat" class="ovl hidden"><div class="card"><h3 style="color:#7dd3fc;letter-spacing:.2em">⌨ CHEAT / SELF-TEST PANEL (`)</h3>
 <div class="row"><span>Grant KI +100 / Ult +100</span><button class="btn" id="cheatBtn" style="padding:6px 16px;font-size:12px">GRANT</button></div>
 <div class="row"><span>Run self-tests</span><button class="btn" id="testBtn" style="padding:6px 16px;font-size:12px">RUN</button></div>
+<div class="row"><span>Save game file</span><button class="btn" id="dlBtn2" style="padding:6px 16px;font-size:12px">DOWNLOAD</button></div>
 <div id="cheatLog">Self-tests run automatically on boot. Press RUN to re-check all 48 moves, input, pause/restart, and FPS.</div></div></div>
 <script>
 window.onerror=function(m,s,l,c,e){var b=document.getElementById('errBox');if(b){b.style.display='flex';document.getElementById('errMsg').textContent='Error: '+m+' ('+(s||'')+':'+l+')';}return false;};
@@ -370,6 +373,13 @@ document.getElementById('tSh').onchange=function(e){renderer.shadowMap.enabled=e
 document.getElementById('tBgm').onchange=function(e){bgmOn=e.target.checked;if(bgmOn)startBGM();else stopBGM();};
 function applyRes(s){renderer.setPixelRatio(Math.min(devicePixelRatio,2)*s);renderer.setSize(innerWidth,innerHeight);}
 function log(m){var el=document.getElementById('cheatLog');el.textContent+=m+'\n';el.scrollTop=el.scrollHeight;}
+function downloadGame(){try{fetch(location.href).then(function(r){return r.text();}).then(function(t){
+ var b=new Blob([t],{type:'text/html'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='shonen-overdrive.html';
+ document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+ log('Download triggered: shonen-overdrive.html ('+Math.round(t.length/1024)+' KB).');}).catch(function(err){log('Download failed: '+err);});}
+ catch(e){log('Download failed: '+e.message);}}
+document.getElementById('dlBtn').onclick=function(e){e.stopPropagation();downloadGame();};
+document.getElementById('dlBtn2').onclick=downloadGame;
 /* ---------- UPDATE ---------- */
 var camAngle=0;
 function updateHero(dt){hero.ki=Math.min(100,hero.ki+14*dt);dashRecent-=dt;
