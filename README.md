@@ -27,7 +27,18 @@ Third-person, open-world, photorealistic action-adventure built in **Unreal Engi
 | 7 | [Editor Assembly Guide](docs/06_Editor_Assembly_Guide.md) — exact steps to assemble the slice (Ch. 1–3: city + forest + highway + ragdoll set piece) | ✅ Milestone 2 |
 | 8 | Test plan, bug list, optimization notes, 6-month roadmap | ⏳ Milestone 3 |
 
-## Download & play (setup kit)
+## Play the browser game — SHONEN OVERDRIVE
+
+A complete anime arena brawler (separate from the UE5 project) lives in `anime-brawler/`:
+
+- **Play now:** the **LIVE PREVIEW** link in this session, or download `Releases/SHONEN_OVERDRIDE...` → see below
+- Six styles with signature attacks: Jujutsu Kaisen (Blue/Red/Hollow Purple), Tokyo Ghoul (Kagune), Kaiju No. 8 (Smash/Cannon), DBZ (Ki volley/**Kamehameha**/Instant Transmission), Record of Ragnarok (Sky Eater/Divine Reflection), Tokyo Revengers (**Mikey's Kick**/Time Leap)
+- Cel-shade + outlines, god rays, soft shadows, ACES tone map, physics ragdoll chunks, verlet scarf, cinematic intro, wave survival, synth audio
+- Quality menu incl. "Upscaler (DLSS-style)" (resolution scale — the honest browser equivalent; NVIDIA DLSS cannot run in a browser)
+- Design brief: [docs/07_Anime_Browser_Game_Prompt.md](docs/07_Anime_Browser_Game_Prompt.md)
+- Offline download: `Releases/SHONEN_OVERDRIVE_browser_v1.zip` (unzip → double-click `index.html`)
+
+## Download & play the UE5 project (setup kit)
 
 1. Download the latest kit: **`Releases/GreenAfter_SetupKit_v0.2.zip`** (or Code → Download ZIP on GitHub).
 2. Windows: install **UE 5.4** + **VS 2022 (Game development with C++)**, unzip, run `setup\Setup-GreenAfter.bat -AutoSetup -Launch`.

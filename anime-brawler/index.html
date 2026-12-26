@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHONEN OVERDRIVE — anime arena brawler</title>
+<style>
+  :root {
+    --s1:#8b5cf6; --s2:#ef4444; --s3:#a3e635; --s4:#fb923c; --s5:#facc15; --s6:#f43f5e;
+    --ink:#f5f3ff;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#0b0b14; font-family:'Trebuchet MS','Segoe UI',sans-serif; }
+  canvas#gl { display:block; width:100%; height:100%; }
+
+  /* ---------- generic overlay ---------- */
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--ink); z-index:10; }
+  .hidden { display:none !important; }
+
+  /* ---------- title screen ---------- */
+  #title { background:radial-gradient(1200px 700px at 50% 30%, rgba(139,92,246,.25), rgba(11,11,20,.92) 70%); }
+  #title h1 {
+    font-size:min(9vw,88px); letter-spacing:.06em; font-weight:900; font-style:italic;
+    background:linear-gradient(100deg,#fbbf24,#f43f5e 35%,#8b5cf6 70%,#38bdf8);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 40px rgba(244,63,94,.35); animation:hum 3s ease-in-out infinite alternate;
+  }
+  @keyframes hum { from { transform:scale(1); } to { transform:scale(1.02); } }
+  #title .sub { margin-top:6px; font-size:15px; letter-spacing:.35em; color:#c7d2fe; text-transform:uppercase; }
+  #title .press { margin-top:42px; font-size:20px; letter-spacing:.2em; animation:blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity:.25; } }
+  #title .controls {
+    margin-top:30px; display:grid; grid-template-columns:auto auto; gap:4px 18px;
+    font-size:13px; color:#9ca3af; background:rgba(255,255,255,.04); padding:14px 22px; border-radius:10px;
+    border:1px solid rgba(255,255,255,.08);
+  }
+  #title .controls b { color:#e5e7eb; font-weight:600; }
+  #title .credit { position:absolute; bottom:14px; font-size:11px; color:#6b7280; letter-spacing:.1em; }
+
+  /* ---------- cinematic intro ---------- */
+  #intro { background:transparent; pointer-events:none; }
+  .letterbox { position:absolute; left:0; right:0; height:11vh; background:#000; z-index:11; transition:transform 1.2s ease; }
+  #lbTop { top:0; transform:translateY(-100%); } #intro.on #lbTop { transform:translateY(0); }
+  #lbBot { bottom:0; transform:translateY(100%); } #intro.on #lbBot { transform:translateY(0); }
+  #introText {
+    position:absolute; bottom:16vh; width:100%; text-align:center; font-size:min(3.4vw,26px);
+    letter-spacing:.12em; color:#f5f3ff; text-shadow:0 2px 18px rgba(0,0,0,.8); z-index:12;
+    opacity:0; transition:opacity .5s; font-weight:600;
+  }
+  #namecard {
+    position:absolute; right:8vw; bottom:18vh; text-align:right; z-index:12; opacity:0; transition:all .6s;
+  }
+  #namecard .who { font-size:min(5vw,40px); font-weight:900; font-style:italic; color:#fbbf24; }
+  #namecard .tag { font-size:13px; letter-spacing:.3em; color:#c7d2fe; text-transform:uppercase; }
+
+  /* ---------- HUD ---------- */
+  #hud { pointer-events:none; z-index:5; }
+  .barwrap { position:absolute; top:18px; left:18px; width:280px; }
+  .barlabel { font-size:11px; letter-spacing:.25em; color:#d1d5db; margin-bottom:3px; text-transform:uppercase; }
+  .bar { height:14px; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.25); border-radius:7px; overflow:hidden; }
+  .bar > i { display:block; height:100%; width:100%; transition:width .12s linear; }
+  #hpFill > i { background:linear-gradient(90deg,#f43f5e,#fb923c); }
+  #hpFill, #kiFill { margin-bottom:7px; }
+  #kiFill > i { background:linear-gradient(90deg,#38bdf8,#8b5cf6); }
+  #styleName { position:absolute; top:14px; left:312px; font-size:17px; font-weight:900; font-style:italic; letter-spacing:.06em; color:#fff; text-shadow:0 0 14px var(--s1); }
+  #waveBox { position:absolute; top:16px; right:20px; text-align:right; }
+  #waveBox .w { font-size:22px; font-weight:900; letter-spacing:.12em; color:#fbbf24; }
+  #waveBox .s { font-size:12px; color:#d1d5db; letter-spacing:.2em; }
+  #combo { position:absolute; top:64px; right:22px; font-size:30px; font-weight:900; font-style:italic; color:#fff; opacity:0; transition:opacity .25s; text-shadow:0 0 18px #f43f5e; }
+  #styleDock { position:absolute; bottom:16px; left:50%; transform:translateX(-50%); display:flex; gap:10px; pointer-events:none; }
+  .slot { width:56px; height:64px; border-radius:10px; background:rgba(8,8,16,.62); border:1px solid rgba(255,255,255,.14);
+    position:relative; overflow:hidden; text-align:center; padding-top:6px; }
+  .slot .key { position:absolute; top:3px; left:7px; font-size:11px; color:#9ca3af; font-weight:700; }
+  .slot .nm { font-size:9.5px; letter-spacing:.08em; color:#e5e7eb; margin-top:16px; text-transform:uppercase; font-weight:700; }
+  .slot .cd { position:absolute; inset:0; background:conic-gradient(rgba(0,0,0,.78) var(--cd,0%), transparent 0); }
+  .slot.active { border-color:#fff; box-shadow:0 0 14px var(--ac,#8b5cf6); }
+  .slot:nth-child(1){--ac:var(--s1)} .slot:nth-child(2){--ac:var(--s2)} .slot:nth-child(3){--ac:var(--s3)}
+  .slot:nth-child(4){--ac:var(--s4)} .slot:nth-child(5){--ac:var(--s5)} .slot:nth-child(6){--ac:var(--s6)}
+
+  /* ---------- attack banner ---------- */
+  #banner {
+    position:absolute; top:26vh; width:100%; text-align:center; font-size:min(7vw,58px); font-weight:900;
+    font-style:italic; letter-spacing:.05em; color:#fff; z-index:8; opacity:0; pointer-events:none;
+    text-shadow:0 0 30px currentColor, 0 4px 0 rgba(0,0,0,.35); transform:skewX(-8deg) scale(.8);
+    transition:opacity .18s, transform .18s;
+  }
+  #banner .jp { display:block; font-size:.32em; font-weight:700; letter-spacing:.5em; color:rgba(255,255,255,.75); font-style:normal; }
+  #banner.show { opacity:1; transform:skewX(-8deg) scale(1); }
+
+  /* ---------- wave / center messages ---------- */
+  #centerMsg { position:absolute; top:38vh; width:100%; text-align:center; font-size:min(6vw,46px); font-weight:900;
+    color:#fbbf24; letter-spacing:.14em; z-index:8; opacity:0; transition:opacity .3s, transform .3s; transform:scale(.9); pointer-events:none;
+    text-shadow:0 0 26px rgba(251,191,36,.5); }
+  #centerMsg.show { opacity:1; transform:scale(1); }
+
+  /* ---------- pause ---------- */
+  #pause { background:rgba(5,5,12,.82); z-index:20; }
+  #pause h2, #over h2 { font-size:34px; font-weight:900; font-style:italic; letter-spacing:.1em; margin-bottom:18px; }
+  .menu { display:flex; flex-direction:column; gap:10px; width:min(420px,86vw); }
+  .row { display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,.05);
+    padding:10px 14px; border-radius:8px; font-size:14px; color:#d1d5db; }
+  .row b { color:#fff; }
+  button.btn, .row select {
+    pointer-events:auto; background:#1f2937; color:#f9fafb; border:1px solid rgba(255,255,255,.2);
+    border-radius:8px; padding:8px 12px; font-size:13px; cursor:pointer; font-family:inherit;
+  }
+  button.btn:hover { background:#374151; }
+  .btnrow { display:flex; gap:10px; margin-top:10px; }
+
+  /* ---------- game over ---------- */
+  #over { background:rgba(20,4,8,.85); z-index:20; }
+  #over .score { font-size:20px; color:#d1d5db; margin-bottom:20px; }
+  #over .score b { color:#fbbf24; font-size:26px; }
+
+  #vignette { position:absolute; inset:0; pointer-events:none; z-index:4;
+    box-shadow:inset 0 0 180px rgba(0,0,0,.55); }
+  #hitFlash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:6; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="vignette"></div>
+<div id="hitFlash"></div>
+
+<!-- HUD -->
+<div id="hud" class="overlay hidden">
+  <div class="barwrap">
+    <div class="barlabel">Kaito — HP</div>
+    <div class="bar" id="hpFill"><i></i></div>
+    <div class="bar" id="kiFill"><i></i></div>
+    <div class="barlabel">energy</div>
+  </div>
+  <div id="styleName">CURSE ARTS</div>
+  <div id="waveBox"><div class="w">WAVE 1</div><div class="s" id="scoreTxt">SCORE 0</div></div>
+  <div id="combo">×0</div>
+  <div id="styleDock"></div>
+</div>
+
+<div id="banner"><span id="bannerMain"></span><span class="jp" id="bannerJp"></span></div>
+<div id="centerMsg"></div>
+
+<!-- INTRO -->
+<div id="intro" class="overlay">
+  <div class="letterbox" id="lbTop"></div>
+  <div class="letterbox" id="lbBot"></div>
+  <div id="introText"></div>
+  <div id="namecard"><div class="who">KAITO</div><div class="tag">the last stylist</div></div>
+</div>
+
+<!-- TITLE -->
+<div id="title" class="overlay">
+  <h1>SHONEN OVERDRIVE</h1>
+  <div class="sub">six styles · one city · no rules</div>
+  <div class="press">— PRESS ENTER TO BEGIN —</div>
+  <div class="controls">
+    <span><b>WASD</b> move · <b>Space</b> jump · <b>Shift</b> dash</span><span><b>Z</b> light combo · <b>Q</b> block</span>
+    <span><b>1–6</b> switch style</span><span><b>X</b> signature · <b>C</b> ultimate · <b>R</b> red push</span>
+    <span><b>W W</b> instant transmission (style 4)</span><span><b>Esc</b> pause · <b>M</b> music</span>
+  </div>
+  <div class="credit">three.js r158 · procedural cel-shade · physics chunks · verlet scarf</div>
+</div>
+
+<!-- PAUSE -->
+<div id="pause" class="overlay hidden">
+  <h2>PAUSED</h2>
+  <div class="menu">
+    <div class="row"><b>Upscaler (DLSS-style)</b>
+      <select id="optScale"><option value="1">100% (native)</option><option value="0.75">75%</option><option value="0.66">66% (perf)</option></select>
+    </div>
+    <div class="row"><b>Outlines</b><select id="optOutline"><option value="1">On</option><option value="0">Off</option></select></div>
+    <div class="row"><b>God rays</b><select id="optRays"><option value="1">On</option><option value="0">Off</option></select></div>
+    <div class="row"><b>Soft shadows</b><select id="optShadow"><option value="1">On</option><option value="0">Off</option></select></div>
+    <div class="row"><b>BGM</b><select id="optBgm"><option value="1">On</option><option value="0">Off</option></select></div>
+    <div class="btnrow"><button class="btn" id="btnResume">RESUME</button></div>
+    <div class="row" style="margin-top:8px; font-size:12px; color:#9ca3af;">
+      Note: NVIDIA DLSS cannot run in browsers — this is resolution-scale + tone-mapped smoothing, the honest equivalent.
+    </div>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div id="over" class="overlay hidden">
+  <h2>YOU FELL</h2>
+  <div class="score">final score <b id="finalScore">0</b> · wave <span id="finalWave">1</span></div>
+  <div class="btnrow"><button class="btn" id="btnRetry">RISE AGAIN (ENTER)</button></div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
