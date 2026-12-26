@@ -27,6 +27,6 @@ Content/Developers/
 .DS_Store
 Thumbs.db
 
-# Packaging output
-Packaged/
-Releases/
+# Packaging output — but keep distributable setup-kit zips in Git
+Releases/*
+!Releases/*.zip
