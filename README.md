@@ -27,6 +27,12 @@ Third-person, open-world, photorealistic action-adventure built in **Unreal Engi
 | 7 | [Editor Assembly Guide](docs/06_Editor_Assembly_Guide.md) — exact steps to assemble the slice (Ch. 1–3: city + forest + highway + ragdoll set piece) | ✅ Milestone 2 |
 | 8 | Test plan, bug list, optimization notes, 6-month roadmap | ⏳ Milestone 3 |
 
+## Download & play (setup kit)
+
+1. Download the latest kit: **`Releases/GreenAfter_SetupKit_v0.2.zip`** (or Code → Download ZIP on GitHub).
+2. Windows: install **UE 5.4** + **VS 2022 (Game development with C++)**, unzip, run `setup\Setup-GreenAfter.bat -AutoSetup -Launch`.
+3. Follow `PLAY-QUICKSTART.md` — grey-box slice playable in under an hour; packaging your own `.exe` comes after content assembly (`docs/06`).
+
 ## Repository layout
 
 ```
