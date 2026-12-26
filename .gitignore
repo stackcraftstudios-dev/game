@@ -1,0 +1,32 @@
+# Unreal Engine generated artifacts — never commit
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+.vs/
+.vscode/
+*.sln
+*.suo
+*.VC.db
+*.opensdf
+*.sdf
+ipch/
+
+# UBT metadata
+*.CodeWorkspace
+.idea/
+
+# Local editor content is binary and huge — tracked via LFS or external storage only
+Content/**/*.uasset
+Content/**/*.umap
+Content/Collections/
+Content/Developers/
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Packaging output
+Packaged/
+Releases/
