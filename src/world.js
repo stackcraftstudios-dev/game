@@ -27,7 +27,7 @@ export function buildWorld(scene) {
   scene.add(ground);
 
   // ---- Buildings ----
-  const winTexs = [windowTexture('#2a2350'), windowTexture('#33224a'), windowTexture('#241c44')];
+  const winTexs = [windowTexture('facade_plum.jpg', '#33224a'), windowTexture('facade_indigo.jpg', '#2a2350'), windowTexture('facade_violet.jpg', '#241c44')];
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * Math.PI * 2;
     const r = 64 + Math.random() * 14;

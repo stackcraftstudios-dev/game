@@ -28,6 +28,24 @@ export function addOutline(mesh, scale) {
   return h;
 }
 
+// Asset lookup. In the single-file build the assets are embedded as data URIs in
+// window.__SO_EMBED__ (works from file://). Otherwise we load ./assets/<rel> over http.
+export function assetURL(rel) {
+  const emb = (typeof window !== 'undefined' && window.__SO_EMBED__) || null;
+  if (emb && emb[rel]) return emb[rel];
+  return 'assets/' + rel;
+}
+
+// Swap a texture's source image for a high-res file once it loads.
+// The procedural canvas stays on screen until then, and remains if the file is missing.
+export function upgradeTexture(tex, rel) {
+  const img = new Image();
+  img.onload = () => { tex.image = img; tex.needsUpdate = true; };
+  img.onerror = () => { /* keep procedural fallback */ };
+  img.src = assetURL('textures/' + rel);
+  return tex;
+}
+
 export function makeTex(draw, rx, ry) {
   const c = document.createElement('canvas');
   c.width = c.height = 1024;
@@ -40,7 +58,7 @@ export function makeTex(draw, rx, ry) {
 }
 
 export function asphaltTexture() {
-  return makeTex((g) => {
+  return upgradeTexture(makeTex((g) => {
     g.fillStyle = '#3a3a44';
     g.fillRect(0, 0, 1024, 1024);
     for (let i = 0; i < 9000; i++) {
@@ -54,11 +72,11 @@ export function asphaltTexture() {
     g.fillRect(0, 880, 1024, 14);
     g.fillStyle = 'rgba(255,255,255,0.7)';
     for (let y = 200; y < 1024; y += 90) g.fillRect(500, y, 14, 50);
-  }, 8, 8);
+  }, 8, 8), 'asphalt.jpg');
 }
 
-export function windowTexture(base) {
-  return makeTex((g) => {
+export function windowTexture(rel, base) {
+  return upgradeTexture(makeTex((g) => {
     g.fillStyle = base;
     g.fillRect(0, 0, 1024, 1024);
     for (let y = 30; y < 1000; y += 70)
@@ -67,11 +85,11 @@ export function windowTexture(base) {
         g.fillStyle = lit ? (Math.random() < 0.5 ? '#ffd97a' : '#a5f3fc') : '#1e1b3a';
         g.fillRect(x, y, 44, 44);
       }
-  }, 1, 1);
+  }, 1, 1), rel);
 }
 
 export function skyTexture() {
-  return makeTex((g) => {
+  return upgradeTexture(makeTex((g) => {
     const gr = g.createLinearGradient(0, 0, 0, 1024);
     gr.addColorStop(0, '#1e1040');
     gr.addColorStop(0.45, '#6d28d9');
@@ -79,22 +97,22 @@ export function skyTexture() {
     gr.addColorStop(1, '#ffc37a');
     g.fillStyle = gr;
     g.fillRect(0, 0, 1024, 1024);
-  }, 1, 1);
+  }, 1, 1), 'sky.jpg');
 }
 
 export function glowTexture() {
-  return makeTex((g) => {
+  return upgradeTexture(makeTex((g) => {
     const r = g.createRadialGradient(512, 512, 0, 512, 512, 512);
     r.addColorStop(0, 'rgba(255,200,120,1)');
     r.addColorStop(0.4, 'rgba(255,140,60,0.5)');
     r.addColorStop(1, 'rgba(255,120,40,0)');
     g.fillStyle = r;
     g.fillRect(0, 0, 1024, 1024);
-  }, 1, 1);
+  }, 1, 1), 'glow.webp');
 }
 
 export function cloudTexture() {
-  return makeTex((g) => {
+  return upgradeTexture(makeTex((g) => {
     g.clearRect(0, 0, 1024, 1024);
     for (let i = 0; i < 26; i++) {
       const x = 150 + Math.random() * 724, y = 420 + Math.random() * 180, r = 60 + Math.random() * 110;
@@ -106,7 +124,7 @@ export function cloudTexture() {
       g.arc(x, y, r, 0, 7);
       g.fill();
     }
-  }, 1, 1);
+  }, 1, 1), 'cloud.webp');
 }
 
 export function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }

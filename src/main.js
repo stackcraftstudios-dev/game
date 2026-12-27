@@ -7,7 +7,7 @@ import { Scarf } from './scarf.js';
 import { UI } from './ui.js';
 import { Input } from './input.js';
 import { Game } from './game.js';
-import { resumeAudio } from './audio.js';
+import { resumeAudio, loadSounds } from './audio.js';
 
 function fail(msg) {
   const b = document.getElementById('errBox');
@@ -67,6 +67,9 @@ setInterval(checkFocus, 800); checkFocus();
 // ---- loop ----
 function loop(now) { requestAnimationFrame(loop); game.frame(now); }
 requestAnimationFrame(loop);
+
+// Decode sampled SFX/BGM in the background; synth fallbacks cover anything missing.
+loadSounds((p) => { const el = document.getElementById('loadPct'); if (el) el.textContent = Math.round(p * 100) + '%'; });
 
 // ---- resize ----
 window.addEventListener('resize', () => {

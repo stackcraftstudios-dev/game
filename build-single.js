@@ -3,6 +3,7 @@
 // inlined as classic scripts, CSS inlined, no external references).
 // Run: node build-single.js
 const fs = require('fs');
+const path = require('path');
 
 const three = fs.readFileSync('vendor/three.min.js', 'utf8');
 const css = fs.readFileSync('styles.css', 'utf8');
@@ -32,6 +33,29 @@ for (const name of order) {
 }
 const gameCode = parts.join('\n');
 
+
+// Embed every file under assets/ as a base64 data URI, so the single HTML works from file://
+// (browsers block separate image/audio files from double-clicked pages).
+const MIME = { '.jpg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png', '.wav': 'audio/wav', '.ogg': 'audio/ogg' };
+function walk(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+    const p = path.join(dir, d.name);
+    return d.isDirectory() ? walk(p) : [p];
+  });
+}
+const embed = {};
+let embedBytes = 0;
+for (const file of walk('assets')) {
+  const rel = path.relative('assets', file).split(path.sep).join('/');
+  const mime = MIME[path.extname(file).toLowerCase()];
+  if (!mime) throw new Error('no MIME type for ' + file);
+  const raw = fs.readFileSync(file);
+  embedBytes += raw.length;
+  embed[rel] = `data:${mime};base64,${raw.toString('base64')}`;
+}
+// base64 never contains '<', so the JSON cannot close the <script> tag early.
+const embedJS = `window.__SO_EMBED__=${JSON.stringify(embed)};`;
+
 // Escape anything that could prematurely close the <script> tag.
 const safe = (s) => s.replace(/<\/script>/gi, '<\\/script>').replace(/<!--/g, '<\\!--');
 
@@ -47,6 +71,7 @@ html = html.replace(/<script type="importmap">[\s\S]*?<\/script>/, '');
 const entry = '<script type="module" src="src/main.js"></script>';
 if (!html.includes(entry)) throw new Error('module entry not found');
 html = html.replace(entry, () =>
+  `<script>\n/* ===== Embedded assets (textures + audio) ===== */\n${embedJS}\n</script>\n` +
   `<script>\n/* ===== Three.js r128 (UMD, MIT) ===== */\n${safe(three)}\n</script>\n` +
   `<script>\n/* ===== SHONEN OVERDRIVE game code (classic-script build) ===== */\n${safe(gameCode)}\n</script>`);
 
@@ -56,5 +81,5 @@ for (const bad of ['src="src/', 'href="styles.css"', 'vendor/three', 'importmap'
 }
 
 fs.writeFileSync('shonen-overdrive.html', html);
-fs.writeFileSync('_gamecode_check.js', gameCode); // for node --check
-console.log('wrote shonen-overdrive.html —', (html.length / 1024).toFixed(0) + 'KB');
+console.log('embedded ' + Object.keys(embed).length + ' assets, ' + (embedBytes / 1048576).toFixed(1) + ' MB raw');
+console.log('wrote shonen-overdrive.html — ' + (html.length / 1048576).toFixed(1) + ' MB');
