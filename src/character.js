@@ -35,8 +35,8 @@ export class Character {
     j.head = new THREE.Group(); j.head.position.y = 0.15; j.chest.add(j.head);
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), toon(SKIN));
     head.position.y = 0.32; head.castShadow = true; j.head.add(head); addOutline(head, 1.08);
-    const hair = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.32, 0.58), toon(hair));
-    hair.position.y = 0.6; j.head.add(hair);
+    const hairMesh = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.32, 0.58), toon(hair));
+    hairMesh.position.y = 0.6; j.head.add(hairMesh);
 
     // arms (shoulder -> upper -> elbow -> lower -> hand)
     j.shoulderL = this._limb(j.chest, -0.38, 0.6, true);

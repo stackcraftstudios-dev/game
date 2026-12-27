@@ -6,7 +6,18 @@ Shades pouring out of violet rifts. Six combat styles, 48 moves, one survivor.
 
 ## Quick start (download & play)
 
-### Option A — download the zip
+### ⭐ Option 0 — single file, zero setup (recommended)
+Just download **`shonen-overdrive.html`** (one file, ~670 KB) and
+**double-click it**. It runs fully offline — no server, no installs, no
+Unreal Engine, no other software. Everything (3D models, animations,
+effects, characters, attacks, map) is inlined in that one file.
+
+- Needs: any modern browser (Chrome / Edge / Firefox) with WebGL.
+- Works from `file://` because Three.js and all game code are inlined as
+  classic scripts (no ES-module CORS issues, no external files).
+- Press **ENTER** to watch the intro, then fight.
+
+### Option A — download the zip (multi-file project)
 1. Download `shonen-overdrive.zip` (or clone this repo).
 2. Unzip it anywhere.
 3. Open a terminal in the unzipped folder and run:
@@ -19,10 +30,12 @@ Shades pouring out of violet rifts. Six combat styles, 48 moves, one survivor.
 4. Open **http://localhost:8000** in your browser.
 5. Press **ENTER** to watch the intro, then fight.
 
-> ⚠️ **Important:** the game uses ES modules, so it **cannot** be opened by
-> double-clicking `index.html` (`file://` blocks module loading with CORS errors).
-> It must be served over HTTP — that's what the command above does. No internet
-> connection is needed at runtime: Three.js is vendored in `vendor/`.
+> ⚠️ **Important (multi-file version only):** the modular build uses ES
+> modules, so it **cannot** be opened by double-clicking `index.html`
+> (`file://` blocks module loading with CORS errors). It must be served over
+> HTTP — that's what the command above does. No internet connection is needed
+> at runtime: Three.js is vendored in `vendor/`. If you want zero setup, use
+> Option 0 (`shonen-overdrive.html`) instead.
 
 ### Option B — clone
 ```bash
@@ -73,6 +86,8 @@ ULTs cost **ULT meter** (earned by dealing damage). Every 3rd wave a
 ## Project structure
 
 ```
+shonen-overdrive.html — ⭐ single self-contained offline build (double-click to play)
+build-single.js       — rebuilds shonen-overdrive.html from src/ + vendor/three.min.js
 index.html            — entry: import map + UI overlay + module boot
 styles.css            — anime-dusk cel-shaded UI
 src/main.js           — renderer, lights, error guards, loop, focus, self-tests
